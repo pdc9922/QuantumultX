@@ -12,8 +12,8 @@ TG频道：https://t.me/peckios
 
 [rewrite_local]
 
-^https?:\/\/[^\/]+\/api\/app\/media\/h5\/m3u8\/.+\.m3u8 url script-request-header https://raw.githubusercontent.com/89996462/Quantumult-X/main/ghs/blsp.js
-
+^https?:\/\/[^\/]+\/api\/app\/media\/h5\/m3u8\/.+\.m3u8 url script-request-header https://raw.githubusercontent.com/pdc9922/QuantumultX/bd2270f808cd09e8765e4b3cfa46c3908f26925b/blsp.js
+^https?:\/\/[^\/]+\/api\/app\/ url script-response-body https://raw.githubusercontent.com/89996462/Quantumult-X/main/ghs/blspad.js
 
 
 [filter-local]
