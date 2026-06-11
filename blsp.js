@@ -1,6 +1,6 @@
 ******************************
   
-功能：哔哩视频  解锁金币视频/VIP视频等
+功能：哔哩视频解锁金币视频/VIP视频等
 说明：开启脚本即可在线观看视频-漫画无解，必须开启HTTP抓包,并且关闭其他的脚本
 作者：鹏客 peck.cool
 时间：2026—6-11
@@ -12,7 +12,7 @@ TG频道：https://t.me/peckios
 
 [rewrite_local]
 
-^https?:\/\/[^\/]+\/api\/app\/media\/h5\/m3u8\/.+\.m3u8 url script-request-header https://raw.githubusercontent.com/89996462/Quantumult-X/main/ghs/blsp.js
+^https?:\/\/[^\/]+\/api\/app\/media\/h5\/m3u8\/.+\.m3u8 url script-request-header https://raw.githubusercontent.com/pdc9911/Quantumult-X/main-2/blsp.js
 
 
 
