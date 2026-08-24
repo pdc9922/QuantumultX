@@ -1,6 +1,6 @@
 /*
  * Revenuecat 内购解锁脚本
- * 改版 2222
+ * 改版 333333
  * 适用环境: Quantumult X (Surge / Loon)
  */
 /*************************************
@@ -53,7 +53,7 @@ const bundle = {
   'com.exoplanet.chatme': { name: 'premium', id: 'chatme_premium_year_trial', cm: 'sja' },  //ChatMe
   'com.reku.Counter': { name: 'plus', id: 'com.reku.counter.plus.lifetime', cm: 'sjb' },  //Counter-计步器
   'moonbox.co.il.grow': { name: 'pro', id: 'moonbox.co.il.grow.lifetime.offer', cm: 'sjb' },  //植物识别-PlantID
-  'tech.miidii.MDClock': { name: 'Entitlement.Pro', id: 'tech.miidii.MDClock.pro', cm: 'sjc' },  //谜底时钟
+  'tech.miidii.MDClock': { name: 'Entitlement.Pro', id: 'tech.miidii.MDClock.pro', nameb: 'pro', idb: 'tech.miidii.MDClock.pro', cm: 'sjc' },  //谜底时钟
   'com.voicedream.Voic': { name: 'standard', id: 'vd_annual_79_3daytrial', cm: 'sja' },  //声之梦
   'com.laser-focused.focus-ios': { name: 'subscribed', id: 'iap.io.masterbuilders.focus.pro_one_year', cm: 'sja' },  //Focus-专注时间管理
   'com.roehl': { name: 'Pro', id: 'habitkit_3499_lt', cm: 'sjb' },  //HabitKit/WinDiary-双件套
@@ -422,7 +422,7 @@ const listua = {
   'UTC': { name: 'Entitlement.Pro', id: 'tech.miidii.MDClock.subscription.month', cm: 'sja' },  //花样文字
   'OffScreen': { name: 'Entitlement.Pro', id: 'tech.miidii.offscreen.pro', cm: 'sjb' },  //OffScreen-自律番茄钟
   '%E8%B0%9C%E5%BA%95%E9%BB%91%E8%83%B6': { name: 'Entitlement.Pro', id: 'tech.miidii.MDVinyl.lifetime', cm: 'sja' },  //谜底黑胶
-  '%E8%B0%9C%E5%BA%95%E6%97%B6%E9%92%9F': { name: 'Entitlement.Pro', id: 'tech.miidii.MDClock.pro', cm: 'sjc' },  //目标地图(谜底时钟)
+  '%E8%B0%9C%E5%BA%95%E6%97%B6%E9%92%9F': { name: 'Entitlement.Pro', id: 'tech.miidii.MDClock.pro', nameb: 'pro', idb: 'tech.miidii.MDClock.pro', cm: 'sjc' },  //目标地图(谜底时钟)
   '%E7%9B%AE%E6%A0%87%E5%9C%B0%E5%9B%BE': { name: 'pro', id: 'com.happydogteam.relax.lifetimePro', cm: 'sjb' },  //
   'APTV': { name: 'Pro', id: 'com.kimen.aptvpro.lifetime', cm: 'sjb' },  //APTV
   'Seamless': { name: 'Seamless.Pro', id: 'net.shinystone.Seamless.Pro', cm: 'sjb' },  //Seamless同步
@@ -437,7 +437,12 @@ const listua = {
 };
 const timea = {
     'purchase_date': '2024-09-09T09:09:09Z',
-    'expires_date': '2099-09-09T09:09:09Z'
+    'expires_date': '2099-09-09T09:09:09Z',
+    'period_type': 'normal',
+    'is_trial_conversion': false,
+    'billing_issues_detected': false,
+    'unsubscribe_detected_at': null,
+    'grace_period_expires_date': null
 };
 const timeb = {
     'original_purchase_date': '2024-09-09T09:09:09Z',
