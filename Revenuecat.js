@@ -16,9 +16,14 @@ hostname = api.revenuecat.com, api.rc-backup.com
 *************************************/
 
 
-let obj = {}, ddm = JSON.parse(typeof $response != "undefined" && $response.body || "{}");
+let obj = {};
+let ddm = {};
+try { ddm = JSON.parse((typeof $response != "undefined" && $response.body) ? $response.body : "{}"); } catch (e) { ddm = {}; }
+if (typeof ddm !== 'object' || ddm === null || Array.isArray(ddm)) ddm = {};
 
-const headers = $request.headers, ua = headers['User-Agent'] || headers['user-agent'], bundle_id = headers['X-Client-Bundle-ID'] || headers['x-client-bundle-id'];
+const headers = ($request && $request.headers) || {};
+const ua = (headers['User-Agent'] || headers['user-agent'] || '').toString();
+const bundle_id = (headers['X-Client-Bundle-ID'] || headers['x-client-bundle-id'] || '').toString();
 
 const forbiddenApps = [ 'PicSeedClient', 'ReflixiOS', 'Pomodoro', 'MyHabit', 'Rond', 'Filebar', 'Fileball', 'APTV'];
 if (forbiddenApps.some(app => (ua && ua.includes(app)) || ($request.body && $request.body.includes(app)))) {
@@ -430,103 +435,6 @@ const listua = {
   '1Blocker': { name: 'premium', id: 'blocker.ios.iap.lifetime', cm: 'sjb' },  //1Blocker-广告拦截
   'VSCO': { name: 'pro', id: 'vscopro_global_5999_annual_7D_free', cm: 'sja' }  //VSCO-照片与视频编辑编辑
 };
-// ============================================
-// 核心变量与数据结构
-// ============================================
-let obj = {},
-    ddm = JSON.parse(typeof $response != "undefined" && $response.body || "{}");
-
-const headers = $request.headers,
-    ua = headers['User-Agent'] || headers['user-agent'],
-    bundle_id = headers['X-Client-Bundle-ID'] || headers['x-client-bundle-id'];
-
-// 禁止 MITM 的应用黑名单
-const forbiddenApps = ['PicSeedClient', 'ReflixiOS', 'Pomodoro', 'MyHabit', 'Rond', 'Filebar', 'Fileball', 'APTV'];
-if (forbiddenApps.some(app => (ua && ua.includes(app)) || ($request.body && $request.body.includes(app)))) {
-    console.log("⛔️ 检测到禁止 MITM 的 APP，脚本停止运行！");
-    $done({});
-}
-
-// ============================================
-// 应用匹配表（根据 Bundle ID 匹配）
-// ============================================
-const bundle = {
-    'me.capilabs.sleep': { name: 'Capi - Sleep Factors Analysis Unlimited Access', id: 'me.capilabs.sleep.premium.lifetime', cm: 'sjc' },
-    'com.qiqi1996.think-action': { name: 'vip', id: 'think_action.yearly', cm: 'sjb' },
-    'com.abighead.Widgets': { name: 'HiWidget.Pro', id: 'com.abighead.Widgets.LifetimePro', cm: 'sjb' },
-    'com.qiqi1996.qi-watermark': { name: 'vip', id: 'com.qiqi1996.qi_watermark.yearly', cm: 'sjb' },
-    'com.qiqi1996.pause-life': { name: 'vip', id: 'pause_life_lifetime', cm: 'sjb' },
-    'com.qiqi1996.app-poster': { name: 'vip', id: 'app_poster_lifetime', cm: 'sjb' },
-    'com.minardwu.cocam': { name: 'com.minardwu.cocam_lifetime', id: 'com.minardwu.cocam_lifetime', cm: 'sjb' },
-    'com.qiqi1996.card-note': { name: 'vip', id: 'qi_card_note_lifetime', cm: 'sjb' },
-    'com.zhang333.dd': { name: 'premium', id: 'com.zhang3.plus', cm: 'sjb' },
-    'io.fadel.TeleprompterX': { name: 'io.fadel.teleprompterx.pro', id: 'io.fadel.TeleprompterX.pro.lifetime', cm: 'sjb' },
-    'com.flexicalc.app': { name: 'pro', id: 'pro_product', cm: 'sja' },
-    'com.trainfitness.Train': { name: 'Pro', id: 'TrainAnnualSubscription', cm: 'sja' },
-    'com.OfflineMusic.www': { name: 'premium', id: 'com.OfflineMusic.www.lifetime298', cm: 'sjb' },
-    'com.ausoco.umai': { name: 'umai_pro', id: 'umai_pro_yearly', cm: 'sja' },
-    'camp.user.penbook': { name: 'pro', id: 'penbook.lifetime01', cm: 'sjb' },
-    'design.yugen.Flow': { name: 'pro', id: 'design.yugen.Flow.Lifetime', cm: 'sja' },
-    'com.runbuddy.prod': { name: 'premium', id: 'rb_9999_1y_1y7999', cm: 'sja' },
-    'TeleprompterX': { name: 'Pro Upgrade', id: 'TPXOTP', cm: 'sjb' },
-    'com.exoplanet.chatme': { name: 'premium', id: 'chatme_premium_year_trial', cm: 'sja' },
-    'com.reku.Counter': { name: 'plus', id: 'com.reku.counter.plus.lifetime', cm: 'sjb' },
-    'moonbox.co.il.grow': { name: 'pro', id: 'moonbox.co.il.grow.lifetime.offer', cm: 'sjb' },
-    'tech.miidii.MDClock': { name: 'Entitlement.Pro', id: 'tech.miidii.MDClock.pro', cm: 'sjb' },
-    'com.voicedream.Voic': { name: 'standard', id: 'vd_annual_79_3daytrial', cm: 'sja' },
-    'com.laser-focused.focus-ios': { name: 'subscribed', id: 'iap.io.masterbuilders.focus.pro_one_year', cm: 'sja' },
-    'com.roehl': { name: 'Pro', id: 'habitkit_3499_lt', cm: 'sjb' },
-    'net.tengl.powertimer': { name: 'plus', id: 'powertimer.plus', cm: 'sjb' },
-    'com.reader.book': { name: 'pro', id: 'reader.lifetimeFamily.pro', cm: 'sja' },
-    'app.imone.OneWidget': { name: 'pro', id: 'app.imone.OneWidget.Lifetime', cm: 'sjb' },
-    'io.innerpeace.yiye': { name: 'Premium', id: 'io.innerpeace.yiye.lifetime.forYearly', cm: 'sja' },
-    'com.valo.reader': { name: 'com.valo.reader.vip1.forever', id: 'com.valo.reader.vip1.forever', nameb: 'com.valo.reader.vip2.forever', idb: 'com.valo.reader.vip2.forever', cm: 'sjb' },
-    'com.skysoft.removalfree': { name: 'Pro', id: 'com.skysoft.removalfree.subscription.newyearly', cm: 'sja' }
-};
-
-// ============================================
-// 应用匹配表（根据 User-Agent 匹配）
-// ============================================
-const listua = {
-    'iOS/3001101': { name: 'doneitPremium', id: 'DesignTech.SIA.Doneit.Premium.Plan.Lifetime', cm: 'sjc' },
-    'Speedometer': { name: 'SpeedometerLite Pro', id: 'speedometerlite_lifetime', cm: 'sjb' },
-    'demo_FingerChooser': { name: 'pro', id: 'chooser.pro.lifetime', cm: 'sjb' },
-    'scanbatch': { name: 'Pro', id: 'scanbatch.lifetime', cm: 'sjc' },
-    'Charge': { name: 'premium', id: 'charge.iap.special', cm: 'sjc' },
-    'DualLensPro': { name: 'premium', id: 'com.dualcapture.lifetime', cm: 'sjc' },
-    'Swish': { name: 'Swish Pro', id: 'swish_pro_lifetime', cm: 'sjb' },
-    'Short%20Menu': { name: 'pro', id: 'com.appiculous.shortmenuios.pro.annual', cm: 'sja' },
-    'PinDou': { name: 'PinDou Pro', id: 'com.pangqing.pindou.pro0', cm: 'sjb' },
-    'owl_recorder': { name: 'lifetime', id: 'company.thebrainstorming.owlrecorder.lifetime', cm: 'sjb' },
-    'stufflog': { name: 'pro_access', id: 'com.dyl.thinglog.lifetime', cm: 'sjb' },
-    'SwimApp': { name: 'pro_access', id: 'com.dyl.swimnote.lifetime', cm: 'sjb' },
-    'ReverseChallengeSwiftUI': { name: 'ReverseChallenge.Pro', id: 'com.abighead.ReverseChallenge.iap.pro', cm: 'sjb' },
-    'Ticket%20Lover': { name: 'com.minardwu.ticketlover_lifetime', id: 'com.minardwu.ticketlover_lifetime', cm: 'sjb' },
-    'powo': { name: 'com.minardwu.powo_lifetime', id: 'com.minardwu.powo_lifetime', cm: 'sjb' },
-    'rxframe': { name: 'com.minardwu.rxframe_lifetime', id: 'com.minardwu.rxframe_lifetime', cm: 'sjb' },
-    'MemeLoop': { name: 'pro', id: 'com.ai.gif.lifetime.pro', cm: 'sjb' },
-    'GLPTracker': { name: 'Pro Access', id: 'com.doseflow.glp1tracker.lifetime.premium', cm: 'sjb' },
-    'TagCamera': { name: 'TagCamera Pro', id: 'com.foxlin.tagcamera.pro.lifetime', cm: 'sjb' },
-    'PhotoAlbumManager': { name: 'picseekpro', id: 'ape.lifetime', cm: 'sjb' },
-    'Sharp': { name: 'pro', id: 'ape.lifetime', cm: 'sjb' },
-    'weight': { name: 'Weight Pro', id: 'weight.pro.lifetime', cm: 'sjb' },
-    'QuietCam': { name: 'QuietCam Pro', id: 'pawelchmiel.quietcam.yearly', cm: 'sja' },
-    'PixelStudio': { name: 'Pro', id: 'PixelNFT.Pro.Lifetime', cm: 'sjb' },
-    'OrbitFast': { name: 'Orbit Fast Full', id: 'com.fastorbitapps.OrbitFast.premium.lifetime', cm: 'sjb' },
-    'Mojo': { name: 'pro_ai', id: 'video.mojo.pro.ai.yearly', cm: 'sja' },
-    'VidCap': { name: 'io.fadel.vidcap.pro', id: 'io.fadel.vidcap.pro.lifetime', cm: 'sjc' },
-    'kiddztube': { name: 'Subscriber', id: 'kidsbeetv.lifetime.subscription.ios', cm: 'sjc' },
-    'tetrify': { name: 'pro', id: 'pro_early_lifetime', cm: 'sjb' },
-    'ObjectRemoval': { name: 'Pro', id: 'ObjectRemoval.Lifetime', cm: 'sjc' },
-    'TheGreatMe': { name: 'The Great Me Pro', id: 'com.self.improvement.lifetime', cm: 'sjb' },
-    'AeroWeather': { name: 'AeroWeather Pro', id: 'com.aeroweather.pro.lifetime', cm: 'sjb' },
-    'CodeEdit': { name: 'Pro', id: 'codeedit.pro.lifetime', cm: 'sjb' },
-    'SnapMeasure': { name: 'SnapMeasure Pro', id: 'com.snapmeasure.pro.lifetime', cm: 'sjb' }
-};
-
-// ============================================
-// 时间戳模板
-// ============================================
 const timea = {
     'purchase_date': '2024-09-09T09:09:09Z',
     'expires_date': '2099-09-09T09:09:09Z'
@@ -534,7 +442,7 @@ const timea = {
 const timeb = {
     'original_purchase_date': '2024-09-09T09:09:09Z',
     'is_sandbox': false,
-    'store_transaction_id': '490001314520000',
+    'store_transaction_id': String(100000000000000 + Math.floor(Math.random() * 899999999999999)),
     'store': 'app_store',
     'ownership_type': 'PURCHASED'
 };
@@ -559,8 +467,9 @@ const finalize = function(dataObj = null) {
 // ============================================
 if (typeof $response === 'undefined') {
     // 请求头模式：删除 ETag
-    delete headers['x-revenuecat-etag'];
-    delete headers['X-RevenueCat-ETag'];
+    for (const h of Object.keys(headers)) {
+        if (/^x-revenuecat-etag$/i.test(h)) delete headers[h];
+    }
     obj['headers'] = headers;
     finalize();
 } else {
@@ -570,78 +479,75 @@ if (typeof $response === 'undefined') {
         $done({});
     }
 
-    let name, nameb, ids, idb, data;
+    let name = '', nameb, ids, idb, data;
     let anchor = false,
         localMatched = false;
 
-    // 依次匹配 listua 和 bundle
-    for (const src of [listua, bundle]) {
-        for (const i in src) {
-            const test = src === listua ? ua : bundle_id;
-            if (new RegExp('^' + i, 'i').test(test)) {
-                if (src[i]['cm'].includes('sja')) {
-                    data = timea;
-                    anchor = true;
-                } else if (src[i]['cm'].includes('sjb')) {
-                    data = { 'purchase_date': '2024-09-09T09:09:09Z' };
-                    anchor = true;
-                } else if (src[i]['cm'].includes('sjc')) {
-                    data = timea;
-                    anchor = false;
-                }
-                ids = src[i]['id'];
-                name = src[i]['name'] || '';
-                idb = src[i]['idb'];
-                nameb = src[i]['nameb'];
-                localMatched = true;
-                break;
+    // 依次匹配 listua（UA）和 bundle（Bundle ID），使用字面量包含/前缀匹配，避免正则元字符问题
+    const matchTable = function(table, value, isBundle) {
+        if (!value) return null;
+        value = value.toLowerCase();
+        for (const key in table) {
+            const k = key.toLowerCase();
+            if (isBundle) {
+                if (value === k || value.startsWith(k)) return table[key];
+            } else {
+                if (value.includes(k)) return table[key];
             }
         }
-        if (localMatched) break;
+        return null;
+    };
+    const matched = matchTable(listua, ua, false) || matchTable(bundle, bundle_id, true);
+    if (matched) {
+        const cm = matched['cm'] || 'sjb';
+        anchor = cm.includes('sja') || cm.includes('sjb');
+        data = timea; // 统一带 purchase_date + expires_date，避免 sjb 缺到期时间
+        ids = matched['id'];
+        name = matched['name'] || '';
+        idb = matched['idb'];
+        nameb = matched['nameb'];
+        localMatched = true;
     }
 
     // 如果未匹配任何应用，则默认伪造一个通用订阅（可选，此处跳过）
-    // 但为了更广泛的兼容，保留原逻辑：若未匹配，则不会注入任何数据，脚本将直接返回原响应。
-    // 这符合原脚本行为。
+    
 
     // 更新授权信息函数
     const updateEntitlements = function(entitlementName = '', productId = '', skipEntitlement = false) {
-        var ctx = {
-            'or': function(a, b) { return a || b; },
-            'and': function(a, b) { return a && b; }
-        };
-        const finalName = ctx['or'](name, entitlementName);
+        ddm['subscriber'] = ddm['subscriber'] || {};
+        const sub = ddm['subscriber'];
+        const finalName = name || entitlementName;
         const finalIds = ids || productId;
-        const finalData = ctx['or'](data, timea);
+        const finalData = Object.assign({}, (data || timea));
         const fullData = Object.assign({}, finalData, timeb);
 
         if (!anchor) {
-            ddm['subscriber']['non_subscriptions'] = Object.assign(
-                ddm['subscriber']['non_subscriptions'] || {},
+            sub['non_subscriptions'] = Object.assign(
+                sub['non_subscriptions'] || {},
                 { [finalIds]: [Object.assign({}, { 'id': '888888888' }, fullData)] }
             );
-            ddm['subscriber']['other_purchases'] = Object.assign(
-                ddm['subscriber']['other_purchases'] || {},
+            sub['other_purchases'] = Object.assign(
+                sub['other_purchases'] || {},
                 { [finalIds]: finalData }
             );
         }
-        if (ctx['and'](!skipEntitlement, finalName)) {
-            ddm['subscriber']['entitlements'] = Object.assign(
-                ddm['subscriber']['entitlements'] || {},
+        if (!skipEntitlement && finalName) {
+            sub['entitlements'] = Object.assign(
+                sub['entitlements'] || {},
                 { [finalName]: Object.assign({}, finalData, { 'product_identifier': finalIds }) }
             );
         }
-        ddm['subscriber']['subscriptions'] = Object.assign(
-            ddm['subscriber']['subscriptions'] || {},
+        sub['subscriptions'] = Object.assign(
+            sub['subscriptions'] || {},
             { [finalIds]: fullData }
         );
-        if (ctx['and'](idb, nameb) && !skipEntitlement) {
-            ddm['subscriber']['entitlements'] = Object.assign(
-                ddm['subscriber']['entitlements'] || {},
+        if (idb && nameb && !skipEntitlement) {
+            sub['entitlements'] = Object.assign(
+                sub['entitlements'] || {},
                 { [nameb]: Object.assign({}, finalData, { 'product_identifier': idb }) }
             );
-            ddm['subscriber']['subscriptions'] = Object.assign(
-                ddm['subscriber']['subscriptions'] || {},
+            sub['subscriptions'] = Object.assign(
+                sub['subscriptions'] || {},
                 { [idb]: fullData }
             );
         }
@@ -656,6 +562,6 @@ if (typeof $response === 'undefined') {
         finalize(ddm);
     } else {
         console.log('ℹ️ 未匹配到任何支持的应用，保持原响应。');
-        $done({});
+        $done({ body: (typeof $response != "undefined" && $response.body) ? $response.body : "" });
     }
 }
