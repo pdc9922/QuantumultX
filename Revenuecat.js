@@ -1,6 +1,6 @@
 /*
  * Revenuecat 内购解锁脚本
- * 基于 Revenuecat_decoded_full.js 精简
+ * 个人修改测试。
  * 适用环境: Quantumult X (Surge / Loon)
  */
 /*************************************
