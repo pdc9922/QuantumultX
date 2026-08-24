@@ -1,6 +1,5 @@
 /*
- * Revenuecat 内购解锁脚本
- * 改版 333333
+ * Revenuecat 内购解锁脚本 5555
  * 适用环境: Quantumult X (Surge / Loon)
  */
 /*************************************
@@ -541,7 +540,7 @@ if (typeof $response === 'undefined') {
         if (!skipEntitlement && finalName) {
             sub['entitlements'] = Object.assign(
                 sub['entitlements'] || {},
-                { [finalName]: Object.assign({}, finalData, { 'product_identifier': finalIds }) }
+                { [finalName]: Object.assign({}, fullData, { 'product_identifier': finalIds }) }
             );
         }
         sub['subscriptions'] = Object.assign(
@@ -551,7 +550,7 @@ if (typeof $response === 'undefined') {
         if (idb && nameb && !skipEntitlement) {
             sub['entitlements'] = Object.assign(
                 sub['entitlements'] || {},
-                { [nameb]: Object.assign({}, finalData, { 'product_identifier': idb }) }
+                { [nameb]: Object.assign({}, fullData, { 'product_identifier': idb }) }
             );
             sub['subscriptions'] = Object.assign(
                 sub['subscriptions'] || {},
